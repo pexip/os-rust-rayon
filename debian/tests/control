@@ -1,14 +1,15 @@
-Test-Command: /usr/share/cargo/bin/cargo-auto-test rayon 1.6.1 --all-targets --all-features
+Test-Command: /usr/share/cargo/bin/cargo-auto-test rayon 1.12.0 --all-targets --all-features
 Features: test-name=rust-rayon:@
-Depends: dh-cargo (>= 18), librust-lazy-static-1+default-dev, librust-rand-0.8+default-dev, librust-rand-xorshift-0.3+default-dev, @
-Restrictions: allow-stderr, skip-not-installable
+Depends: dh-cargo (>= 33~), rustc (>= 1.80), librust-rand-0.10+default-dev, librust-rand-xorshift-0.5+default-dev, @
+Restrictions: allow-stderr
 
-Test-Command: /usr/share/cargo/bin/cargo-auto-test rayon 1.6.1 --all-targets
+Test-Command: /usr/share/cargo/bin/cargo-auto-test rayon 1.12.0 --all-targets
 Features: test-name=librust-rayon-dev:default
-Depends: dh-cargo (>= 18), librust-lazy-static-1+default-dev, librust-rand-0.8+default-dev, librust-rand-xorshift-0.3+default-dev, @
-Restrictions: allow-stderr, skip-not-installable
+Depends: dh-cargo (>= 33~), rustc (>= 1.80), librust-rand-0.10+default-dev, librust-rand-xorshift-0.5+default-dev, @
+Restrictions: allow-stderr
 
-Test-Command: /usr/share/cargo/bin/cargo-auto-test rayon 1.6.1 --all-targets --no-default-features
+Test-Command: /usr/share/cargo/bin/cargo-auto-test rayon 1.12.0 --all-targets --no-default-features
 Features: test-name=librust-rayon-dev:
-Depends: dh-cargo (>= 18), librust-lazy-static-1+default-dev, librust-rand-0.8+default-dev, librust-rand-xorshift-0.3+default-dev, @
-Restrictions: allow-stderr, skip-not-installable
+Depends: dh-cargo (>= 33~), rustc (>= 1.80), librust-rand-0.10+default-dev, librust-rand-xorshift-0.5+default-dev, @
+Restrictions: allow-stderr
+Architecture: !riscv64
