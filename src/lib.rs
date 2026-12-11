@@ -1,12 +1,7 @@
-#![deny(missing_debug_implementations)]
-#![deny(missing_docs)]
-#![deny(unreachable_pub)]
-#![warn(rust_2018_idioms)]
-
-//! Data-parallelism library that makes it easy to convert sequential
-//! computations into parallel
+//! Rayon is a data-parallelism library that makes it easy to convert sequential
+//! computations into parallel.
 //!
-//! Rayon is lightweight and convenient for introducing parallelism into existing
+//! It is lightweight and convenient for introducing parallelism into existing
 //! code. It guarantees data-race free executions and takes advantage of
 //! parallelism when sensible, based on work-load at runtime.
 //!
@@ -16,7 +11,7 @@
 //!
 //! - **High-level parallel constructs** are the simplest way to use Rayon and also
 //!   typically the most efficient.
-//!   - [Parallel iterators][iter module] make it easy to convert a sequential iterator to
+//!   - [Parallel iterators] make it easy to convert a sequential iterator to
 //!     execute in parallel.
 //!     - The [`ParallelIterator`] trait defines general methods for all parallel iterators.
 //!     - The [`IndexedParallelIterator`] trait adds methods for iterators that support random
@@ -30,12 +25,11 @@
 //!   - [`ThreadPoolBuilder`] can be used to create your own thread pools or customize
 //!     the global one.
 //!
-//! [iter module]: iter/index.html
-//! [`join`]: fn.join.html
-//! [`scope`]: fn.scope.html
-//! [`par_sort`]: slice/trait.ParallelSliceMut.html#method.par_sort
-//! [`par_extend`]: iter/trait.ParallelExtend.html#tymethod.par_extend
-//! [`ThreadPoolBuilder`]: struct.ThreadPoolBuilder.html
+//! [Parallel iterators]: iter
+//! [`par_sort`]: slice::ParallelSliceMut::par_sort
+//! [`par_extend`]: iter::ParallelExtend::par_extend
+//! [`ParallelIterator`]: iter::ParallelIterator
+//! [`IndexedParallelIterator`]: iter::IndexedParallelIterator
 //!
 //! # Basic usage and the Rayon prelude
 //!
@@ -51,14 +45,12 @@
 //! parallel implementations of many iterative functions such as [`map`],
 //! [`for_each`], [`filter`], [`fold`], and [more].
 //!
-//! [`rayon::prelude`]: prelude/index.html
-//! [`map`]: iter/trait.ParallelIterator.html#method.map
-//! [`for_each`]: iter/trait.ParallelIterator.html#method.for_each
-//! [`filter`]: iter/trait.ParallelIterator.html#method.filter
-//! [`fold`]: iter/trait.ParallelIterator.html#method.fold
-//! [more]: iter/trait.ParallelIterator.html#provided-methods
-//! [`ParallelIterator`]: iter/trait.ParallelIterator.html
-//! [`IndexedParallelIterator`]: iter/trait.IndexedParallelIterator.html
+//! [`rayon::prelude`]: prelude
+//! [`map`]: iter::ParallelIterator::map
+//! [`for_each`]: iter::ParallelIterator::for_each
+//! [`filter`]: iter::ParallelIterator::filter
+//! [`fold`]: iter::ParallelIterator::fold
+//! [more]: iter::ParallelIterator#provided-methods
 //!
 //! # Crate Layout
 //!
@@ -72,15 +64,24 @@
 //! these submodules unless you need to name iterator types
 //! explicitly.
 //!
-//! [the `option` module of `std`]: https://doc.rust-lang.org/std/option/index.html
-//! [the `collections` from `std`]: https://doc.rust-lang.org/std/collections/index.html
-//! [`std`]: https://doc.rust-lang.org/std/
+//! [the `option` module of `std`]: std::option
+//! [the `collections` from `std`]: std::collections
+//!
+//! # Targets without threading
+//!
+//! Rayon has limited support for targets without `std` threading implementations.
+//! See the [`rayon_core`] documentation for more information about its global fallback.
 //!
 //! # Other questions?
 //!
 //! See [the Rayon FAQ][faq].
 //!
-//! [faq]: https://github.com/rayon-rs/rayon/blob/master/FAQ.md
+//! [faq]: https://github.com/rayon-rs/rayon/blob/main/FAQ.md
+
+#![deny(missing_debug_implementations)]
+#![deny(missing_docs)]
+#![deny(unreachable_pub)]
+#![warn(rust_2018_idioms)]
 
 #[macro_use]
 mod delegate;
@@ -119,6 +120,7 @@ pub use rayon_core::{in_place_scope, scope, Scope};
 pub use rayon_core::{in_place_scope_fifo, scope_fifo, ScopeFifo};
 pub use rayon_core::{join, join_context};
 pub use rayon_core::{spawn, spawn_fifo};
+pub use rayon_core::{yield_local, yield_now, Yield};
 
 /// We need to transmit raw pointers across threads. It is possible to do this
 /// without any unsafe code by converting pointers to usize or to AtomicPtr<T>
@@ -146,7 +148,7 @@ impl<T> SendPtr<T> {
 // Implement Clone without the T: Clone bound from the derive
 impl<T> Clone for SendPtr<T> {
     fn clone(&self) -> Self {
-        Self(self.0)
+        *self
     }
 }
 
