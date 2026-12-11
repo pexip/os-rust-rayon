@@ -76,6 +76,7 @@ fn right_produces_items_with_no_complete() {
 
 // Complete is not called by the consumer. Hence,the collection vector is not fully initialized.
 #[test]
+#[cfg_attr(not(panic = "unwind"), ignore)]
 fn produces_items_with_no_complete() {
     let counter = DropCounter::default();
     let mut v = vec![];
@@ -273,6 +274,7 @@ fn right_panics() {
 // The left consumer produces fewer items while the right
 // consumer produces correct number; check that created elements are dropped
 #[test]
+#[cfg_attr(not(panic = "unwind"), ignore)]
 fn left_produces_fewer_items_drops() {
     let counter = DropCounter::default();
     let mut v = vec![];
@@ -344,10 +346,7 @@ where
 {
     match result {
         Ok(value) => {
-            panic!(
-                "assertion failure: Expected panic, got successful {:?}",
-                value
-            );
+            panic!("assertion failure: Expected panic, got successful {value:?}");
         }
         Err(error) => {
             let message_str = error.downcast_ref::<&'static str>().cloned();
@@ -355,15 +354,13 @@ where
             if let Some(message) = message_str.or(message_string) {
                 if !message.contains(expected) {
                     panic!(
-                        "assertion failure: Expected {:?}, but found panic with {:?}",
-                        expected, message
+                        "assertion failure: Expected {expected:?}, but found panic with {message:?}"
                     );
                 }
             // assertion passes
             } else {
                 panic!(
-                    "assertion failure: Expected {:?}, but found panic with unknown value",
-                    expected
+                    "assertion failure: Expected {expected:?}, but found panic with unknown value"
                 );
             }
         }
